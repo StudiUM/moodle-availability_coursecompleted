@@ -141,6 +141,22 @@ Feature: availability coursecompleted other course completion
     Then I should see "Not available unless: You completed course: C2" in the "region-main" "region"
 
   @javascript
+  Scenario: The course selector can be limited to the courses the user can edit
+    Given I am on the "C3" "Course" page logged in as "teacher2"
+    And I am on the "page3" "page activity editing" page
+    And I expand all fieldsets
+    And I click on "Add restriction..." "button"
+    And I click on "Course completed" "button" in the "Add restriction..." "dialogue"
+    And the field "Show only courses I can edit" matches value ""
+    When I open the autocomplete suggestions list
+    Then I should see "C1" in the ".form-autocomplete-suggestions" "css_element"
+    And I should see "C2" in the ".form-autocomplete-suggestions" "css_element"
+    And I set the field "Show only courses I can edit" to "1"
+    And I open the autocomplete suggestions list
+    And I should not see "C1" in the ".form-autocomplete-suggestions" "css_element"
+    And I should not see "C2" in the ".form-autocomplete-suggestions" "css_element"
+
+  @javascript
   Scenario: The selected course can be removed and the autocomplete shows the default messages
     Given I am on the "C1" "Course" page logged in as "teacher1"
     And I am on the "page1" "page activity editing" page

@@ -78,13 +78,18 @@ class frontend extends \core_availability\frontend {
         $withcriteria = $DB->get_fieldset_select('course_completion_criteria', 'DISTINCT course', '');
         $withcriteria = array_flip($withcriteria);
         $arr = [['id' => 0, 'name' => get_string('currentcourse')]];
+        $editable = $arr;
         foreach ($courses as $course) {
             if (isset($withcriteria[$course->id]) && $course->id !== $currentcourse->id) {
-                $arr[] = ['id' => $course->id, 'name' => format_string($course->shortname)];
+                $item = ['id' => $course->id, 'name' => format_string($course->shortname)];
+                $arr[] = $item;
+                if (has_capability('moodle/course:update', \context_course::instance($course->id))) {
+                    $editable[] = $item;
+                }
             }
         }
 
-        return [$arr];
+        return [$arr, $editable];
     }
 
     /**
@@ -93,6 +98,6 @@ class frontend extends \core_availability\frontend {
      * @return array Array of required string identifiers
      */
     protected function get_javascript_strings() {
-        return ['title', 'select'];
+        return ['title', 'select', 'editableonly'];
     }
 }
