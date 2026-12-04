@@ -207,13 +207,23 @@ final class advanced_test extends \advanced_testcase {
         $this->assertTrue(\phpunit_util::call_internal_method($frontend, 'allow_add', [$this->course], $name));
         $this->assertTrue(\phpunit_util::call_internal_method($frontend, 'allow_add', [$this->course, null, $sections[0]], $name));
         $this->assertTrue(\phpunit_util::call_internal_method($frontend, 'allow_add', [$this->course, null, $sections[1]], $name));
-        $arr = \phpunit_util::call_internal_method($frontend, 'get_javascript_init_params', [$this->course], $name);
-        $arr = reset($arr);
+        [$arr, $mycourses] = \phpunit_util::call_internal_method($frontend, 'get_javascript_init_params', [$this->course], $name);
         $this->assertCount(3, $arr);
         $this->assertEquals(['id' => 0, 'name' => 'Current course'], $arr[0]);
         $this->assertEquals(['id' => $this->othercourse->id, 'name' => $this->othercourse->shortname], $arr[1]);
+        // The teacher is not enrolled in the third course.
+        $this->assertEquals(array_slice($arr, 0, 2), $mycourses);
+        // A user who is not enrolled in the other courses only gets the current course.
+        $dg = $this->getDataGenerator();
+        $user = $dg->create_user();
+        $dg->enrol_user($user->id, $this->course->id, 'editingteacher');
+        $this->setUser($user);
+        [$arr, $mycourses] = \phpunit_util::call_internal_method($frontend, 'get_javascript_init_params', [$this->course], $name);
+        $this->assertCount(3, $arr);
+        $this->assertEquals([['id' => 0, 'name' => 'Current course']], $mycourses);
+        $this->setUser($this->teacherid);
         $arr = \phpunit_util::call_internal_method($frontend, 'get_javascript_strings', [$this->course, $this->cm], $name);
-        $this->assertEquals(['title', 'select'], $arr);
+        $this->assertEquals(['title', 'select', 'mycoursesonly'], $arr);
 
         $info = new \core_availability\mock_info_module($this->userid, $this->cm);
 
