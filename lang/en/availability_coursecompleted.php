@@ -24,6 +24,7 @@
  */
 
 $string['description'] = 'Allow only students who already (or not yet) completed this course.';
+$string['editableonly'] = 'Show only courses I can edit';
 $string['getdescription'] = 'You completed this course.';
 $string['getdescriptionnot'] = 'You did <b>not</b> complete this course.';
 $string['getotherdescription'] = 'You completed course: {$a}.';
