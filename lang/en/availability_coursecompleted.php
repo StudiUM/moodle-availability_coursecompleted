@@ -29,6 +29,7 @@ $string['getdescriptionnot'] = 'You did <b>not</b> complete this course.';
 $string['getotherdescription'] = 'You completed course: {$a}.';
 $string['getotherdescriptionnot'] = 'You did <b>not</b> complete course: {$a}.';
 $string['missing'] = '(You must decide if the course has to be completed or not)';
+$string['mycoursesonly'] = 'Show only my courses';
 $string['pluginname'] = 'Restriction by course completion';
 $string['privacy:metadata'] = 'The course completed availability plugin does not store any personal data.';
 $string['select'] = 'Select course';

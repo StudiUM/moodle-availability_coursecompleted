@@ -48,20 +48,30 @@ class frontend extends \core_availability\frontend {
      * @return bool True if there are completion criteria
     [] */
     protected function allow_add($course, ?\cm_info $cm = null, ?\section_info $section = null) {
-        global $DB, $USER;
+        global $DB;
 
         if (is_siteadmin()) {
             return true;
         }
 
-        $courses = enrol_get_users_courses($USER->id, true, 'id, enablecompletion');
-        $ids = array_keys(array_filter($courses, fn($c) => $c->enablecompletion == 1));
-        foreach ($ids as $courseid) {
+        foreach ($this->get_user_course_ids() as $courseid) {
             if ($DB->record_exists('course_completion_criteria', ['course' => $courseid])) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * Get the ids of the courses of the current user that have the completion enabled.
+     *
+     * @return int[] Course ids.
+     */
+    protected function get_user_course_ids(): array {
+        global $USER;
+
+        $courses = enrol_get_users_courses($USER->id, true, 'id, enablecompletion');
+        return array_keys(array_filter($courses, fn($c) => $c->enablecompletion == 1));
     }
 
     /**
@@ -78,13 +88,19 @@ class frontend extends \core_availability\frontend {
         $withcriteria = $DB->get_fieldset_select('course_completion_criteria', 'DISTINCT course', '');
         $withcriteria = array_flip($withcriteria);
         $arr = [['id' => 0, 'name' => get_string('currentcourse')]];
+        $mycourses = $arr;
+        $usercourseids = array_flip($this->get_user_course_ids());
         foreach ($courses as $course) {
             if (isset($withcriteria[$course->id]) && $course->id !== $currentcourse->id) {
-                $arr[] = ['id' => $course->id, 'name' => format_string($course->shortname)];
+                $item = ['id' => $course->id, 'name' => format_string($course->shortname)];
+                $arr[] = $item;
+                if (isset($usercourseids[$course->id])) {
+                    $mycourses[] = $item;
+                }
             }
         }
 
-        return [$arr];
+        return [$arr, $mycourses];
     }
 
     /**
@@ -93,6 +109,6 @@ class frontend extends \core_availability\frontend {
      * @return array Array of required string identifiers
      */
     protected function get_javascript_strings() {
-        return ['title', 'select'];
+        return ['title', 'select', 'mycoursesonly'];
     }
 }
