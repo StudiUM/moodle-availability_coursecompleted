@@ -92,7 +92,7 @@ class frontend extends \core_availability\frontend {
             }
         }
         foreach ($founds as $found) {
-            if ($found != $currentcourse->id) {
+            if ($found != 0 && $found != $currentcourse->id) {
                 $course = get_course($found);
                 $arr[] = ['id' => $found, 'name' => format_string($course->shortname)];
             }

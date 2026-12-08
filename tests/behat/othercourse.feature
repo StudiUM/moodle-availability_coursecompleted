@@ -28,6 +28,7 @@ Feature: availability coursecompleted other course completion
       | teacher1 | C1     | editingteacher |
       | teacher1 | C2     | editingteacher |
       | teacher1 | C3     | editingteacher |
+      | teacher2 | C1     | editingteacher |
       | teacher2 | C3     | editingteacher |
     And I enable "selfcompletion" "block" plugin
     And the following "blocks" exist:
@@ -139,6 +140,69 @@ Feature: availability coursecompleted other course completion
     And I set the field "id_showdescription" to "1"
     And I click on "Save and return to course" "button"
     Then I should see "Not available unless: You completed course: C2" in the "region-main" "region"
+
+  @javascript
+  Scenario: Editing a restriction preserves or explicitly changes an inaccessible course
+    Given I am on the "C3" "Course" page logged in as "teacher1"
+    And I am on the "page3" "page activity editing" page
+    And I expand all fieldsets
+    And I click on "Add restriction..." "button"
+    And I click on "Course completed" "button" in the "Add restriction..." "dialogue"
+    And I set the field "Course completed" to "Yes"
+    And I set the field "Select course" to "C2"
+    And I click on "Save and return to course" "button"
+
+    # Clearing the selection must not replace the original course with the current course.
+    When I am on the "C3" "Course" page logged in as "teacher2"
+    And I am on the "page3" "page activity editing" page
+    And I expand all fieldsets
+    And I should see "C2" in the ".form-autocomplete-selection" "css_element"
+    And I click on ".form-autocomplete-selection [role=option]" "css_element"
+    And I should see "No selection" in the ".form-autocomplete-selection" "css_element"
+    And I set the field "Course completed" to "No"
+    And I click on "Save and return to course" "button"
+    Then I should see "You did not complete course: C2" in the "region-main" "region"
+    And I am on the "page3" "page activity editing" page
+    And I expand all fieldsets
+    And the field "Course completed" matches value "No"
+    And I should see "C2" in the ".form-autocomplete-selection" "css_element"
+
+    # An explicitly selected course replaces the original one.
+    When I set the field "Select course" to "C1"
+    And I click on "Save and return to course" "button"
+    Then I should see "You did not complete course: C1" in the "region-main" "region"
+    And I am on the "page3" "page activity editing" page
+    And I expand all fieldsets
+    And the field "Course completed" matches value "No"
+    And I should see "C1" in the ".form-autocomplete-selection" "css_element"
+
+    # Restore the original restriction as the teacher with access to C2.
+    When I am on the "C3" "Course" page logged in as "teacher1"
+    And I am on the "page3" "page activity editing" page
+    And I expand all fieldsets
+    And I set the field "Course completed" to "Yes"
+    And I set the field "Select course" to "C2"
+    And I click on "Save and return to course" "button"
+    And I am on the "C3" "Course" page logged in as "teacher2"
+    And I am on the "page3" "page activity editing" page
+    And I expand all fieldsets
+    And I should see "C2" in the ".form-autocomplete-selection" "css_element"
+    And I set the field "Course completed" to "No"
+    And I click on "Save and return to course" "button"
+    Then I should see "You did not complete course: C2" in the "region-main" "region"
+    And I am on the "page3" "page activity editing" page
+    And I expand all fieldsets
+    And the field "Course completed" matches value "No"
+    And I should see "C2" in the ".form-autocomplete-selection" "css_element"
+
+    # Zero is an explicit choice of the current course, not an empty selection.
+    When I set the field "Select course" to "Current course"
+    And I click on "Save and return to course" "button"
+    Then I should see "You did not complete this course" in the "region-main" "region"
+    And I am on the "page3" "page activity editing" page
+    And I expand all fieldsets
+    And the field "Course completed" matches value "No"
+    And I should see "Current course" in the ".form-autocomplete-selection" "css_element"
 
   @javascript
   Scenario: The selected course can be removed and the autocomplete shows the default messages

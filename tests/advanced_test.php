@@ -408,5 +408,15 @@ final class advanced_test extends \advanced_testcase {
         $arr = \phpunit_util::call_internal_method($frontend, 'get_javascript_init_params', $params, $name);
         $arr = reset($arr);
         $this->assertCount(4, $arr);
+
+        $structure->c[0]->courseid = 0;
+        $tree = new tree($structure);
+        $DB->set_field('course_modules', 'availability', json_encode($tree->save()), ['id' => $this->cm->id]);
+        $DB->set_field('course_sections', 'availability', json_encode($tree->save()), ['id' => $sections[1]->id]);
+        foreach ([[$this->course, $this->cm, null], [$this->course, null, $sections[1]]] as $params) {
+            $arr = \phpunit_util::call_internal_method($frontend, 'get_javascript_init_params', $params, $name);
+            $arr = reset($arr);
+            $this->assertContains(0, array_column($arr, 'id'));
+        }
     }
 }

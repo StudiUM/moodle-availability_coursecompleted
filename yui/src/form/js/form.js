@@ -55,6 +55,7 @@ M.availability_coursecompleted.form.getNode = function(json) {
         }
     }
     node.one('select[name=courses]').set('value', courseid);
+    node.setData('originalcourseid', courseid);
 
     // The node must be attached to the page before the autocomplete can be created.
     var enhance = function() {
@@ -92,6 +93,6 @@ M.availability_coursecompleted.form.getNode = function(json) {
 
 M.availability_coursecompleted.form.fillValue = function(value, node) {
     value.id = parseInt(node.one('select[name=id]').get('value'));
-    // No selection means the current course.
-    value.courseid = parseInt(node.one('select[name=courses]').get('value')) || 0;
+    var courseid = node.one('select[name=courses]').get('value');
+    value.courseid = parseInt(courseid === '' || courseid === null ? node.getData('originalcourseid') : courseid, 10);
 };
