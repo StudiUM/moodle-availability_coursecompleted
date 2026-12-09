@@ -207,13 +207,24 @@ final class advanced_test extends \advanced_testcase {
         $this->assertTrue(\phpunit_util::call_internal_method($frontend, 'allow_add', [$this->course], $name));
         $this->assertTrue(\phpunit_util::call_internal_method($frontend, 'allow_add', [$this->course, null, $sections[0]], $name));
         $this->assertTrue(\phpunit_util::call_internal_method($frontend, 'allow_add', [$this->course, null, $sections[1]], $name));
-        $arr = \phpunit_util::call_internal_method($frontend, 'get_javascript_init_params', [$this->course], $name);
-        $arr = reset($arr);
+        [$arr, $editable] = \phpunit_util::call_internal_method($frontend, 'get_javascript_init_params', [$this->course], $name);
         $this->assertCount(3, $arr);
         $this->assertEquals(['id' => 0, 'name' => 'Current course'], $arr[0]);
         $this->assertEquals(['id' => $this->othercourse->id, 'name' => $this->othercourse->shortname], $arr[1]);
+        // The teacher cannot edit the third course.
+        $this->assertEquals(array_slice($arr, 0, 2), $editable);
+        // A user who cannot edit the other course only gets the current course.
+        $dg = $this->getDataGenerator();
+        $user = $dg->create_user();
+        $dg->enrol_user($user->id, $this->course->id, 'editingteacher');
+        $dg->enrol_user($user->id, $this->othercourse->id, 'student');
+        $this->setUser($user);
+        [$arr, $editable] = \phpunit_util::call_internal_method($frontend, 'get_javascript_init_params', [$this->course], $name);
+        $this->assertCount(3, $arr);
+        $this->assertEquals([['id' => 0, 'name' => 'Current course']], $editable);
+        $this->setUser($this->teacherid);
         $arr = \phpunit_util::call_internal_method($frontend, 'get_javascript_strings', [$this->course, $this->cm], $name);
-        $this->assertEquals(['title', 'select'], $arr);
+        $this->assertEquals(['title', 'select', 'editableonly'], $arr);
 
         $info = new \core_availability\mock_info_module($this->userid, $this->cm);
 
